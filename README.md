@@ -1,2 +1,3 @@
-# spades-away-test
-Traditional Spades with Fictional Charters to play against who will challenge your skill. Brought to you by MTA Play.
+# Spades Away test version
+
+The playable test site for Spades Away by MTA Play. All rights reserved.
