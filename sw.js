@@ -1,5 +1,5 @@
 // Newest version when online, saved copy when offline.
-const C='spades-away',F=['./','outfit.woff2','manifest.webmanifest','icon-192.png','icon-180.png'];
+const C='spades-away',F=['./','outfit.woff2','manifest.webmanifest','icon-192.png','icon-180.png',...'judy jerry ross helga harv rudy jules ray nashon popsie steve brooks patrice mayor skip lion fox owl raccoon bulldog cat tortoise otter bear flamingo rooster retriever'.split(' ').map(n=>`faces/${n}.webp`)];
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!=location.origin)return;
