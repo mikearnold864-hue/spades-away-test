@@ -121,7 +121,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:5px 2px;t
 #title{padding-top:calc(var(--st) + 16px);padding-bottom:calc(var(--sb) + 16px)}.sheet header .in{padding-top:calc(var(--st) + 16px)}.sheet>.in{padding-bottom:calc(var(--sb) + 20px)}
 </style>
 <section id="play" hidden><div id="back"></div><div id="cover" hidden></div>
-<div id="col"><div class="top" id="top"></div><div class="seats" id="seats"></div><div id="mid"><div id="ring"></div><div id="trick"></div></div><div id="say" aria-live="polite"></div><div class="you"><button class="pill" id="bTr">Tricks</button><div class="seat" id="you"></div><button class="pill" id="bHint">Hint</button></div><div id="hand"></div></div>
+<div id="col"><div class="top" id="top"></div><div id="mid"><div id="ring"></div><div class="seats" id="seats"></div><div id="trick"></div></div><div id="say" aria-live="polite"></div><div class="you"><button class="pill" id="bTr">Tricks</button><div class="seat" id="you"></div><button class="pill" id="bHint">Hint</button></div><div id="hand"></div></div>
 <div class="panel" id="panel"></div><div id="fx"></div></section>
 <style>.face{display:block;width:100%;height:auto;flex:none}
 .lnk{display:flex;justify-content:center;gap:8px}.lnk button{padding:0 20px;color:var(--t)}
@@ -681,7 +681,7 @@ function lineFor(id,k){const x=TALK[id][k],a=Array.isArray(x)?x:[x],key=id+k;let
 function willSay(G,p,k,odds=1){if(!A.banter||!p)return false;if(A.banter==1)odds*=.45;const key=p+k,used=(G.said??={})[key]||0;if(used>1)odds*=.45;if(Math.random()>odds)return false;G.said[key]=used+1;return true}
 // a bubble by the player who said it; true when somebody speaks
 function speak(G,p,k,odds){if(!willSay(G,p,k,odds))return false;const s=seatEl(p),b=box(s),P=box($('play')),e=document.createElement('div');e.className='bub b'+p;e.textContent=lineFor(ids()[p],k);hush();$('fx').append(e);
-  const w=e.offsetWidth,c=b.left-P.left+b.width/2;e.style.left=Math.max(10,Math.min(P.width-w-10,c-w/2))+'px';e.style.top=b.bottom-P.top+8+'px';e.style.setProperty('--t',Math.max(16,Math.min(w-16,c-parseFloat(e.style.left)))+'px');if(LD()){e.classList.add('side');e.style.left=b.right-P.left+12+'px';e.style.top=Math.max(6,b.top-P.top+(b.height-e.offsetHeight)/2)+'px'}setTimeout(()=>e.remove(),2900);return true}
+  const w=e.offsetWidth,c=b.left-P.left+b.width/2;e.style.left=Math.max(10,Math.min(P.width-w-10,c-w/2))+'px';e.style.top=b.bottom-P.top+8+'px';e.style.setProperty('--t',Math.max(16,Math.min(w-16,c-parseFloat(e.style.left)))+'px');if(LD()&&p!=2){e.classList.add('side');e.style.left=(p==3?b.left-P.left-w-12:b.right-P.left+12)+'px';e.style.top=Math.max(6,b.top-P.top+(b.height-e.offsetHeight)/2)+'px'}setTimeout(()=>e.remove(),2900);return true}
 const hush=()=>$('fx').querySelectorAll('.bub').forEach(x=>x.remove()),anyOf=a=>a[Math.random()*a.length|0];
 // one line on the result box, chosen once for each hand
 function quote(G,pick){if(!A.banter)return'';const key=G.handNo+G.phase+G.scores;if(G.quote?.key!=key){const x=pick();G.quote={key};if(x&&x[0]&&(['win','lose'].includes(x[1])||willSay(G,x[0],x[1],x[2])))Object.assign(G.quote,{id:ids()[x[0]],t:lineFor(ids()[x[0]],x[1])});save()}
@@ -692,14 +692,14 @@ function trickTalk(G,w){const t=G.trick,R=G.R,i=t.findIndex(x=>x.p==w);if(suitOf
   if(w%2&&was==0)return speak(G,w,'cut',.8);if(w==0&&was%2)return Math.random()<.45?speak(G,2,'pal',.8):speak(G,was,'you',.8);return false}
 //BANTEREND
 let ready=false,told='';
-function crown(p){const o=$('crown');if(p<0)return o&&o.remove();if(o&&o.dataset.p==p&&o.dataset.n==A.G.hist.length)return;if(o)o.remove();const P=$('play'),m=document.createElement('div');m.id='crown';m.className='crown';m.dataset.p=p;m.dataset.n=A.G.hist.length;m.innerHTML='<svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 5l5 4 5-8 5 8 5-4-2 12H4z"/></svg>Winner';P.append(m);const a=box(P),s=box(seatEl(p)),h=m.offsetHeight/2,w=m.offsetWidth/2+5,K=$('seats').children,side=p&&Math.abs(box(K[0]).left-box(K[1]).left)<4,t=box($('say')),over=!p&&t.left<s.right&&t.right>s.left&&Math.abs(t.bottom-s.top)<30,x=side?s.right-w*.6:s.left+s.width/2,y=side?s.top+s.height/2:p?s.bottom+h*.45:over?t.top-h*.8:s.top-h*.45;m.style.left=Math.max(w,Math.min(a.width-w,x-a.left))+'px';m.style.top=y-a.top+'px'}
+function crown(p){const o=$('crown');if(p<0)return o&&o.remove();if(o&&o.dataset.p==p&&o.dataset.n==A.G.hist.length)return;if(o)o.remove();const P=$('play'),m=document.createElement('div');m.id='crown';m.className='crown';m.dataset.p=p;m.dataset.n=A.G.hist.length;m.innerHTML='<svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 5l5 4 5-8 5 8 5-4-2 12H4z"/></svg>Winner';P.append(m);const a=box(P),s=box(seatEl(p)),h=m.offsetHeight/2,w=m.offsetWidth/2+5,K=$('seats').children,side=p&&Math.abs(box(K[0]).left-box(K[1]).left)<4,t=box($('say')),over=!p&&t.left<s.right&&t.right>s.left&&Math.abs(t.bottom-s.top)<30,x=side?s.right-w*.6:s.left+s.width/2,y=side?s.top+s.height/2:p?s.bottom+h*.75:over?t.top-h*.8:s.top-h*.9;m.style.left=Math.max(w,Math.min(a.width-w,x-a.left))+'px';m.style.top=y-a.top+'px'}
 function draw(){const G=A.G,R=G.R,mine=G.turn==0,[b,a,o]=LOOK[A.table],ended=G.phase=='hand'||G.phase=='over',P=$('play');
   P.style.cssText=`--base:${b};--accent:${a};--on:${o}`;
   if(bgNow!=A.table){bgNow=A.table;$('ring').hidden=A.table!=0;$('back').innerHTML=A.table==1?'<div id="felt"></div>':A.table>1?$(A.table==2?'porch':'night').innerHTML:''}
   $('top').innerHTML=`<div><span class="tm">${us(' & ')}</span><b>${minus(G.scores[0])}</b>Bags: ${G.bags[0]}</div><div><div class="duop"><button class="pill" id="bMenu">Menu</button><button class="pill" id="bPause">Pause</button></div><div>First to ${R.target}</div></div><div><span class="tm">${them(' & ')}</span><b>${minus(G.scores[1])}</b>Bags: ${G.bags[1]}</div>`;
   const on=p=>G.turn==p&&(G.phase=='bid'||G.phase=='play'),W=ids(),up=G.scores[0]>G.scores[1]?0:1;
   const mood=p=>G.phase=='over'?(p%2==up?'glad':'sad'):G.phase=='hand'&&G.result[p%2].pts<0?'sad':G.bids[p]===0&&G.took[p]?'sad':'';
-  const seat=p=>`<div class="fc${p==2?' pal':''}">${face(W[p],mood(p))}</div><div><b>${N[p]}</b><i>${status(p)}</i></div>`;
+  const seat=p=>`<div class="fc${p==2?' pal':''}">${face(W[p],mood(p))}</div>${p==2?'<u class="prt">Partner</u>':''}<div><b>${N[p]}</b><i>${status(p)}</i></div>`;
   $('seats').innerHTML=[1,2,3].map(p=>`<div class="seat${on(p)?' on':''}">${seat(p)}</div>`).join('');
   $('you').className='seat'+(on(0)?' on':'');$('you').innerHTML=seat(0);
   fitTable();
@@ -719,6 +719,7 @@ function draw(){const G=A.G,R=G.R,mine=G.turn==0,[b,a,o]=LOOK[A.table],ended=G.p
   $('bHint').disabled=!(mine&&G.seen&&(G.phase=='bid'||G.phase=='play'));$('bTr').disabled=!G.hist.length;
   const d=passOf(G);
   $('say').textContent=G.phase=='trick'?(win?N[win]+' wins the trick':'You win the trick'):G.phase=='pass'?'Choose what to pass':G.phase=='bid'?(mine?(G.got?`${N[4-d[1]]} passed you ${G.got.map(label).join(', ')}`:'Your bid'):N[G.turn]+' is bidding'):G.phase=='play'?(!mine?N[G.turn]+' is playing':typeof hint=='number'?'Try the '+name(hint):G.trick.length?(suitOf(can[0],R)==suitOf(G.trick[0].c,R)?'Your turn: follow '+SN[suitOf(can[0],R)]:'Your turn: play any card'):'Your turn to lead'):'';
+  if(win>=0)P.classList.remove('asking');
   crown(win);
   let p='';
   if(dealing)p='';
@@ -734,6 +735,8 @@ function draw(){const G=A.G,R=G.R,mine=G.turn==0,[b,a,o]=LOOK[A.table],ended=G.p
   $('panel').innerHTML=p
   if(view||ended)$('panel').style.top=$('panel').style.maxHeight='';else{const t=box($(LD()?'top':'seats')).bottom-box(P).top+6;$('panel').style.top=t+'px';$('panel').style.maxHeight=`calc(100% - ${t+10}px)`;for(const e of $('panel').querySelectorAll('.bids button'))fit(e,e.clientWidth-4)}
   fitButtons($('panel'));keepClear(view||ended);
+  // a question sits below the players it would otherwise cover
+  const lo=!view&&!ended&&!!p,pn=$('panel');P.classList.toggle('asking',lo);pn.style.top='';if(lo){const a=box(P),b=box(pn),f=Math.max(...[...$('seats').children].map(box).filter(k=>k.right>b.left+4&&k.left<b.right-4).map(k=>k.bottom)),e=Math.max(box($('say')).bottom,box($('mid')).bottom)-b.height;pn.style.top=Math.max(box($('mid')).top,Math.min(f+8,e))-a.top+'px'}
   if(view||A.G.phase=='hand'||A.G.phase=='over')hush();$('cover').hidden=!(view||ended);$('bPause').textContent=view=='pause'||view=='reset'?'Resume':'Pause';for(const e of document.querySelectorAll('.duop .pill'))fit(e,58);for(const e of document.querySelectorAll('.top b'))fit(e,e.parentNode.clientWidth)}
 // shrink the bid or pass box if it would reach the message line or the Hint button
 function keepClear(big){const e=$('panel');e.style.transform='';if(big||!e.firstChild)return;const b=box(e),top=box($(LD()?'hand':A.G.phase=='bid'?'say':'bHint')).top-(LD()?0:4);
@@ -795,8 +798,39 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>pack());hot?.ready?hot.ready(bo
 #fbme{display:grid;gap:6px}#fbme[hidden],.fberr[hidden]{display:none}#fbme label{font-weight:700;font-size:16px}#fbme label span{font-weight:500}#fbme input{width:100%;height:48px;border:2px solid var(--i);border-radius:14px;padding:0 14px;font:500 17px Outfit,sans-serif;color:var(--i);background:#fff;-webkit-user-select:text;user-select:text}#fbme input+label{margin-top:6px}
 .over #fbt{height:104px}.fbw{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--i);border-radius:14px;overflow:hidden}.fbw button{min-height:48px;font-size:16px;font-weight:700;padding:4px}.fbw [aria-pressed=true]{background:var(--i);color:#fff}.over .fberr{color:#A3122A;font-weight:700}
 </style>
+<style id="tablecss">
+/* everyone sits around the table: left, across and right, with each card in front of its player */
+#mid{--sw:clamp(76px,22.5cqw,128px);--sh:calc(clamp(40px,8vh,64px) + 54px);--cy:calc(50% + var(--sh)/2)}
+#mid .seats{display:contents}
+#mid .seats .seat{position:absolute;z-index:1;box-sizing:border-box;width:22.5cqw;min-width:76px;max-width:128px;top:calc(50% + clamp(40px,8vh,64px)/2 + 27px);transform:translateY(-50%)}
+#mid .seats .seat:nth-child(1){left:0}#mid .seats .seat:nth-child(3){right:0}
+#mid .seats .seat:nth-child(2){left:50%;top:0;transform:translateX(-50%);width:34cqw;max-width:170px}
+#mid #trick .card{--h:min(calc((100cqh - clamp(40px,8vh,64px) - 62px)/2.24),calc((100cqw - 2*clamp(76px,22.5cqw,128px) - 10px)/1.77),146px);top:calc(50% + clamp(40px,8vh,64px)/2 + 27px)}
+#trick .p0{--y:.6}#trick .p2{--y:-.6}#trick .p1{--x:-.54}#trick .p3{--x:.54}
+.prt{display:block;margin:-15px 0 -1px;z-index:1;position:relative;padding:2px 9px 3px;border-radius:99px;font:800 12px/1.1 Outfit,system-ui,sans-serif;letter-spacing:.01em;color:#12261E;background:#fff;box-shadow:0 0 0 1.5px var(--accent),0 2px 4px #0006;text-shadow:none!important;text-decoration:none;white-space:nowrap}
+/* while a question is on the table, the side players lean up so it never covers them */
+@media(orientation:portrait) and (min-height:701px){#play.asking #mid .seats .seat:is(:nth-child(1),:nth-child(3)){top:0;transform:none}#play.asking #mid .seats .seat:nth-child(2){width:30cqw}}
+/* short phones and sideways: a slimmer seat across the table */
+@media(max-height:700px),(orientation:landscape) and (min-width:560px){
+#mid .seats .seat:nth-child(2){flex-direction:row!important;gap:9px;width:min(250px,74cqw);max-width:none;text-align:left}
+#mid .seats .seat:nth-child(2) .prt{order:3;margin:0}
+#mid .seats .seat:is(:nth-child(1),:nth-child(3)){flex-direction:column!important;gap:2px;padding:5px 4px!important;text-align:center;top:calc(50% + 25px)}
+#mid .seats .seat:is(:nth-child(1),:nth-child(3))>div:last-child{flex:none;width:100%}
+#mid #trick .card{--h:min(calc((100cqh - 54px)/2.24),calc((100cqw - 2*clamp(76px,22.5cqw,128px) - 10px)/1.77),146px);top:calc(50% + 25px)}}
+@media(max-height:700px) and (orientation:portrait){#play.asking #mid .seats .seat:is(:nth-child(1),:nth-child(3)){top:0;transform:none}#play.asking #mid .seats .seat:nth-child(2){flex-direction:column!important;gap:2px;width:34cqw;min-width:0;text-align:center}#play.asking #mid .seats .seat:nth-child(2) .prt{order:0;margin:-11px 0 -1px}#play.asking #mid .seats .seat>div:last-child{flex:none;width:100%}}
+@media(orientation:landscape) and (min-width:560px){
+#mid{grid-column:1/3}#say{grid-column:2}
+#mid .seats .seat{width:128px}
+#mid .seats .seat:nth-child(1){left:calc(50% - min(49.500%,400px))}#mid .seats .seat:nth-child(3){right:calc(50% - min(49.500%,400px))}
+#play #panel.low{left:0;right:0;max-width:410px;margin:0 auto}}
+@media(orientation:landscape) and (min-width:560px) and (max-height:480px){#mid .seats .seat:nth-child(2){padding:1px 10px!important}#mid .seats .seat:is(:nth-child(1),:nth-child(3)){top:calc(50% + 21px)}#mid #trick .card{--h:calc((100cqh - 44px)/2.04);top:calc(50% + 21px)}#trick .p0{--y:.52}#trick .p2{--y:-.52}#trick .p1{--x:-.72}#trick .p3{--x:.72}}
+@media(orientation:landscape) and (min-width:560px) and (min-height:481px){#mid .seats .fc{width:clamp(44px,8vh,72px)!important}#mid .seats .seat:is(:nth-child(1),:nth-child(3)){width:140px;max-width:140px;top:calc(50% + 40px)}#mid .seats .seat:nth-child(2){width:280px}#mid #trick .card{--h:min(calc((100cqh - 90px)/2.24),170px);top:calc(50% + 40px)}}
+@media(max-height:700px),(orientation:landscape) and (min-width:560px){#play #mid .seats .seat:nth-child(2)>div:last-child{flex:1 1 0;width:auto;min-width:0}}
+@media(orientation:landscape) and (min-width:560px) and (max-width:740px){#play #panel.low{max-width:366px}}
+</style>
+
 <script>{
-const VER='1.27 (Dec 30)';window.TXVER=VER;
+const VER='1.28 (Dec 30)';window.TXVER=VER;
 const sheet=(html,label)=>{const o=document.createElement('div');o.className='over';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',label);o.innerHTML='<div>'+html+'</div>';document.body.append(o);return o};
 const installed=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad/.test(navigator.userAgent);
 let seen=false;try{seen=localStorage.getItem('spades2hint')}catch(e){}
